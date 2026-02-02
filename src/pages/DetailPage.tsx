@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import casesData from '../data/cases.json';
 import { BuildingCase } from '../types';
-import { ChevronLeft, MapPin, Calendar, BookOpen, ExternalLink, Cpu, Tag } from 'lucide-react';
+import { ChevronLeft, MapPin, Calendar, BookOpen, ExternalLink, Cpu, Tag, ChevronRight, Share2, Info } from 'lucide-react';
 
 const DetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -10,143 +10,238 @@ const DetailPage: React.FC = () => {
   const buildings = casesData as BuildingCase[];
   
   const building = useMemo(() => buildings.find(b => b.id === id), [id, buildings]);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  useEffect(() => {
+    if (building?.media && building.media.length > 1) {
+      const timer = setInterval(() => {
+        setCurrentImageIndex((prev) => (prev + 1) % building.media.length);
+      }, 5000);
+      return () => clearInterval(timer);
+    }
+  }, [building]);
 
   if (!building) {
     return (
-      <div className="text-center py-20">
-        <p className="text-gray-500 mb-4">案例未找到 Case not found.</p>
-        <Link to="/list" className="text-arch-primary hover:underline">返回列表 Back to list</Link>
+      <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
+        <div className="p-6 bg-gray-100 rounded-full text-gray-400">
+          <Info size={48} />
+        </div>
+        <p className="text-xl font-bold text-gray-900 font-serif">案例未找到 Case not found.</p>
+        <Link to="/list" className="text-arch-primary hover:underline font-bold">返回案例库 Back to list</Link>
       </div>
     );
   }
 
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % building.media.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + building.media.length) % building.media.length);
+  };
+
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Header */}
-      <button 
-        onClick={() => navigate(-1)}
-        className="flex items-center gap-1 text-gray-500 hover:text-arch-primary transition-colors"
-      >
-        <ChevronLeft size={20} /> 返回 Back
-      </button>
+    <div className="max-w-7xl mx-auto px-4 pb-20 animate-fade-in space-y-12">
+      {/* Top Navigation Bar */}
+      <nav className="flex items-center justify-between py-6 border-b border-gray-100">
+        <button 
+          onClick={() => navigate(-1)}
+          className="group flex items-center gap-2 text-gray-400 hover:text-arch-primary transition-colors font-bold text-sm uppercase tracking-widest"
+        >
+          <div className="p-2 bg-gray-50 rounded-full group-hover:bg-arch-primary/10 transition-colors">
+            <ChevronLeft size={18} />
+          </div>
+          Back to Archive
+        </button>
+        <div className="flex items-center gap-4">
+          <button className="p-2 bg-gray-50 rounded-full text-gray-400 hover:text-arch-primary transition-colors">
+            <Share2 size={18} />
+          </button>
+        </div>
+      </nav>
 
-      <div className="grid lg:grid-cols-2 gap-12">
-        {/* Left: Info */}
-        <div className="space-y-8">
-          <header className="space-y-2">
-            <div className="inline-block px-3 py-1 bg-arch-secondary bg-opacity-20 text-arch-primary rounded-full text-sm font-medium">
-              {building.type}
-            </div>
-            <h1 className="text-4xl font-bold text-gray-900">{building.name_zh}</h1>
-            <p className="text-2xl text-gray-500 italic">{building.name_en}</p>
-          </header>
-
-          <div className="grid grid-cols-2 gap-6 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gray-50 rounded-lg text-arch-accent">
-                <MapPin size={24} />
+      {/* Main Content Grid */}
+      <div className="grid lg:grid-cols-12 gap-12">
+        
+        {/* Left Column: Visuals & Gallery (7 cols) */}
+        <div className="lg:col-span-7 space-y-8">
+          <div className="relative aspect-[4/3] bg-gray-100 rounded-[2rem] overflow-hidden shadow-premium group">
+            {building.media && building.media.length > 0 ? (
+              <>
+                <div className="w-full h-full">
+                  {building.media.map((item, index) => (
+                    <img 
+                      key={index}
+                      src={item.url} 
+                      alt={`${building.name_zh} - ${index + 1}`}
+                      className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${index === currentImageIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}
+                    />
+                  ))}
+                </div>
+                
+                {/* Immersive Controls */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                {building.media.length > 1 && (
+                  <>
+                    <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 flex justify-between items-center z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                      <button 
+                        onClick={prevImage}
+                        className="p-4 glass-dark text-white rounded-full hover:bg-white/20 transition-all active:scale-90"
+                      >
+                        <ChevronLeft size={24} />
+                      </button>
+                      <button 
+                        onClick={nextImage}
+                        className="p-4 glass-dark text-white rounded-full hover:bg-white/20 transition-all active:scale-90"
+                      >
+                        <ChevronRight size={24} />
+                      </button>
+                    </div>
+                    
+                    {/* Progress Indicator */}
+                    <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-20">
+                      {building.media.map((_, index) => (
+                        <button 
+                          key={index}
+                          onClick={() => setCurrentImageIndex(index)}
+                          className={`h-1.5 rounded-full transition-all duration-500 ${index === currentImageIndex ? 'bg-white w-8' : 'bg-white/40 w-2'}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+                
+                <div className="absolute bottom-8 left-8 text-white z-20 font-black text-[10px] uppercase tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                  {building.name_zh} • IMAGE {currentImageIndex + 1} / {building.media.length}
+                </div>
+              </>
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
+                <Info size={48} className="mb-4" />
+                <p className="text-xl font-serif">Visual Assets Pending</p>
               </div>
-              <div>
-                <p className="text-xs text-gray-400 uppercase tracking-wider font-bold">地域 Region</p>
-                <p className="font-medium">{building.region}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gray-50 rounded-lg text-arch-accent">
-                <Calendar size={24} />
-              </div>
-              <div>
-                <p className="text-xs text-gray-400 uppercase tracking-wider font-bold">年代 Period</p>
-                <p className="font-medium">{building.year_start}{building.year_start !== building.year_end ? `-${building.year_end}` : ''}</p>
-              </div>
-            </div>
+            )}
           </div>
 
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <BookOpen size={20} className="text-arch-primary" />
-              简介 Summary
-            </h2>
-            <div className="space-y-4 text-gray-700 leading-relaxed">
-              <div className="p-4 bg-white rounded-lg border-l-4 border-arch-primary shadow-sm">
-                <p className="font-medium mb-2">中文 (Chinese):</p>
-                <p>{building.summary_zh}</p>
-              </div>
-              <div className="p-4 bg-white rounded-lg border-l-4 border-arch-secondary shadow-sm">
-                <p className="font-medium mb-2 italic">English:</p>
-                <p>{building.summary_en}</p>
-              </div>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-xl font-bold flex items-center gap-2">
-              <Tag size={20} className="text-arch-primary" />
-              结构要素 Structural Elements
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {building.structure_tags.map(tag => (
-                <span key={tag} className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-700 hover:border-arch-primary hover:text-arch-primary transition-all cursor-default shadow-sm">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </section>
+          {/* Tags Cloud */}
+          <div className="flex flex-wrap gap-3">
+            {building.structure_tags.map(tag => (
+              <span key={tag} className="px-5 py-2.5 bg-white border border-gray-100 rounded-2xl text-xs font-black text-gray-500 hover:border-arch-primary hover:text-arch-primary hover:shadow-premium transition-all cursor-default uppercase tracking-widest">
+                #{tag}
+              </span>
+            ))}
+          </div>
         </div>
 
-        {/* Right: Visuals & AI Glossary */}
-        <div className="space-y-8">
-          <div className="aspect-video bg-gray-200 rounded-2xl flex items-center justify-center text-gray-400 font-bold overflow-hidden shadow-inner">
-             {/* Placeholder for Media */}
-             <div className="text-center">
-               <p className="text-2xl mb-2">{building.name_en}</p>
-               <p className="text-sm">Image / Diagram Placeholder</p>
-               <p className="text-[10px] mt-4 opacity-50">Source: {building.media[0]?.credit}</p>
-             </div>
+        {/* Right Column: Info & Text (5 cols) */}
+        <div className="lg:col-span-5 space-y-10">
+          <header className="space-y-4">
+            <div className="inline-block px-4 py-1.5 bg-arch-primary/10 text-arch-primary rounded-full text-[10px] font-black uppercase tracking-[0.2em]">
+              {building.type}
+            </div>
+            <h1 className="text-5xl md:text-6xl font-black text-gray-900 font-serif leading-tight">
+              {building.name_zh}
+            </h1>
+            <p className="text-2xl text-gray-400 font-medium italic tracking-tight border-l-4 border-gray-100 pl-4">
+              {building.name_en}
+            </p>
+          </header>
+
+          {/* Key Metrics */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="p-6 bg-white rounded-3xl border border-gray-50 shadow-premium group hover:border-arch-primary/20 transition-colors">
+              <div className="p-3 bg-arch-primary/5 text-arch-primary rounded-xl w-fit mb-4 group-hover:scale-110 transition-transform">
+                <MapPin size={24} />
+              </div>
+              <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">Region</p>
+              <p className="text-xl font-bold text-gray-900 font-serif">{building.region}</p>
+            </div>
+            <div className="p-6 bg-white rounded-3xl border border-gray-50 shadow-premium group hover:border-arch-primary/20 transition-colors">
+              <div className="p-3 bg-arch-primary/5 text-arch-primary rounded-xl w-fit mb-4 group-hover:scale-110 transition-transform">
+                <Calendar size={24} />
+              </div>
+              <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">Period</p>
+              <p className="text-xl font-bold text-gray-900 font-serif">
+                {building.year_start}{building.year_start !== building.year_end ? `-${building.year_end}` : ''}
+              </p>
+            </div>
           </div>
 
-          {/* AI Glossary Card */}
-          <section className="bg-blue-50 p-6 rounded-2xl border border-blue-100 shadow-sm space-y-4">
-            <div className="flex justify-between items-center">
-              <h2 className="text-xl font-bold text-blue-900 flex items-center gap-2">
-                <Cpu size={20} />
-                AI 术语卡片 AI Glossary
-              </h2>
-              <span className="text-[10px] bg-blue-200 text-blue-700 px-2 py-0.5 rounded uppercase font-bold tracking-widest">HSK3 Level</span>
-            </div>
-            
-            <div className="space-y-4">
-              {building.structure_tags.slice(0, 3).map(tag => (
-                <div key={tag} className="bg-white p-4 rounded-xl shadow-sm border border-blue-50 group hover:border-blue-300 transition-all">
-                  <div className="flex justify-between mb-1">
-                    <span className="font-bold text-blue-900">{tag}</span>
-                    <span className="text-xs text-blue-400">Term Card</span>
-                  </div>
-                  <p className="text-sm text-gray-600">
-                    AI 解释: 这是一个古代建筑中非常重要的结构要素。
-                    (AI Explains: This is a very important structural element in ancient architecture.)
-                  </p>
-                </div>
-              ))}
-              <p className="text-[10px] text-blue-400 text-center italic">
-                AI 生成内容仅供参考，已由人工核对。 AI-generated content for reference, human-verified.
-              </p>
+          {/* Descriptions */}
+          <section className="space-y-6">
+            <h2 className="text-sm font-black text-gray-900 flex items-center gap-3 uppercase tracking-[0.2em]">
+              <div className="w-8 h-px bg-arch-primary" />
+              Summary 简介
+            </h2>
+            <div className="space-y-8">
+              <div className="relative group">
+                <div className="absolute -left-4 top-0 bottom-0 w-1 bg-arch-primary/20 rounded-full group-hover:bg-arch-primary transition-colors" />
+                <p className="text-gray-900 font-serif text-xl leading-relaxed">
+                  {building.summary_zh}
+                </p>
+              </div>
+              <div className="relative group">
+                <div className="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 rounded-full group-hover:bg-gray-400 transition-colors" />
+                <p className="text-gray-500 font-medium italic text-lg leading-relaxed">
+                  {building.summary_en}
+                </p>
+              </div>
             </div>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="text-sm font-bold text-gray-400 uppercase tracking-widest">参考来源 Sources</h2>
-            <div className="space-y-2">
-              {building.sources.map((source, idx) => (
-                <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg text-sm group">
-                  <span className="text-gray-600">{source.title} ({source.author}, {source.year})</span>
-                  <ExternalLink size={14} className="text-gray-300 group-hover:text-arch-primary transition-colors cursor-pointer" />
-                </div>
-              ))}
+          {/* AI Glossary Card - Modernized */}
+          <section className="bg-slate-900 p-8 rounded-[2rem] text-white shadow-2xl relative overflow-hidden group">
+            <div className="absolute -right-4 -top-4 opacity-10 group-hover:scale-125 transition-transform duration-1000">
+              <Cpu size={120} />
+            </div>
+            <div className="relative z-10 space-y-6">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-black flex items-center gap-3 uppercase tracking-widest">
+                  <Cpu size={24} className="text-arch-accent" />
+                  AI Glossary
+                </h2>
+                <span className="text-[10px] bg-white/10 text-arch-accent px-3 py-1 rounded-full font-black tracking-widest uppercase">HSK3+</span>
+              </div>
+              
+              <div className="space-y-3">
+                {building.structure_tags.slice(0, 2).map(tag => (
+                  <div key={tag} className="glass-dark p-4 rounded-2xl border-white/5 group/card hover:border-arch-accent/50 transition-all">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-bold text-arch-accent text-lg">{tag}</span>
+                      <Tag size={14} className="opacity-30" />
+                    </div>
+                    <p className="text-sm text-gray-400 leading-relaxed">
+                      AI 解释: 这是一个古代建筑中非常重要的结构要素。
+                      (AI Explains: This is a very important structural element.)
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[10px] text-gray-500 text-center italic tracking-wider">
+                Expert-Verified AI Content • 基于 HSK3+ 词汇体系
+              </p>
             </div>
           </section>
         </div>
       </div>
+
+      {/* Footer Sources */}
+      <section className="pt-12 border-t border-gray-100 space-y-6">
+        <h2 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">References 学术来源</h2>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {building.sources.map((source, idx) => (
+            <div key={idx} className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl group hover:bg-white hover:shadow-premium transition-all cursor-pointer border border-transparent hover:border-gray-100">
+              <div className="flex flex-col">
+                <span className="text-sm font-bold text-gray-900 truncate max-w-[200px]">{source.title}</span>
+                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{source.author}, {source.year}</span>
+              </div>
+              <ExternalLink size={16} className="text-gray-300 group-hover:text-arch-primary transition-colors" />
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

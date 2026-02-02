@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BuildingCase } from '../types';
-import { MapPin, Calendar, Tag } from 'lucide-react';
+import { MapPin, Calendar, Tag, ArrowUpRight } from 'lucide-react';
 
 interface CaseCardProps {
   building: BuildingCase;
@@ -11,49 +11,64 @@ const CaseCard: React.FC<CaseCardProps> = ({ building }) => {
   return (
     <Link 
       to={`/detail/${building.id}`}
-      className="group bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col"
+      className="group bg-white rounded-3xl shadow-premium overflow-hidden hover:shadow-hover transition-all duration-500 flex flex-col border border-gray-100/50 hover:-translate-y-2"
     >
-      <div className="h-48 bg-gray-200 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity" />
-        <div className="absolute top-2 right-2 z-20">
-          <span className="bg-arch-primary text-white text-xs px-2 py-1 rounded">
+      <div className="h-56 bg-gray-100 relative overflow-hidden">
+        {/* Overlay on hover */}
+        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 z-10 transition-colors duration-500" />
+        
+        {/* Type Badge */}
+        <div className="absolute top-4 right-4 z-20">
+          <span className="glass-dark text-white text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest">
             {building.type}
           </span>
         </div>
-        {/* Placeholder for real images */}
-        <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold text-lg">
-          {building.name_en}
+
+        {/* Explore Icon */}
+        <div className="absolute inset-0 z-20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+          <div className="p-4 bg-white rounded-full text-arch-primary shadow-xl scale-50 group-hover:scale-100 transition-transform duration-500">
+            <ArrowUpRight size={24} />
+          </div>
         </div>
+
+        {building.media && building.media.length > 0 ? (
+          <img 
+            src={building.media[0].url} 
+            alt={building.name_zh}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold text-lg font-serif">
+            {building.name_en}
+          </div>
+        )}
       </div>
       
-      <div className="p-4 flex-grow space-y-3">
+      <div className="p-6 flex-grow space-y-4">
         <div>
-          <h3 className="text-lg font-bold text-gray-900 group-hover:text-arch-primary transition-colors">
+          <h3 className="text-xl font-bold text-gray-900 group-hover:text-arch-primary transition-colors font-serif mb-1">
             {building.name_zh}
           </h3>
-          <p className="text-sm text-gray-500 italic">{building.name_en}</p>
+          <p className="text-sm text-gray-400 font-medium tracking-tight italic uppercase">{building.name_en}</p>
         </div>
 
-        <div className="flex flex-wrap gap-y-2 text-xs text-gray-600">
-          <div className="flex items-center gap-1 w-1/2">
-            <MapPin size={14} className="text-arch-accent" />
+        <div className="flex items-center gap-4 text-xs font-bold text-gray-500 border-t border-gray-50 pt-4">
+          <div className="flex items-center gap-1.5">
+            <MapPin size={14} className="text-arch-primary" />
             <span>{building.region}</span>
           </div>
-          <div className="flex items-center gap-1 w-1/2">
-            <Calendar size={14} className="text-arch-accent" />
-            <span>{building.year_start}{building.year_start !== building.year_end ? `-${building.year_end}` : ''}</span>
+          <div className="flex items-center gap-1.5">
+            <Calendar size={14} className="text-arch-primary" />
+            <span>{building.year_start}</span>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {building.structure_tags.slice(0, 3).map(tag => (
-            <span key={tag} className="flex items-center gap-0.5 bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full text-[10px]">
-              <Tag size={10} /> {tag}
+            <span key={tag} className="bg-gray-50 text-gray-500 px-3 py-1 rounded-lg text-[10px] font-bold group-hover:bg-arch-primary/5 group-hover:text-arch-primary transition-colors">
+              #{tag}
             </span>
           ))}
-          {building.structure_tags.length > 3 && (
-            <span className="text-[10px] text-gray-400 self-center">+{building.structure_tags.length - 3}</span>
-          )}
         </div>
       </div>
     </Link>

@@ -1,33 +1,66 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, List, BarChart3, Info } from 'lucide-react';
+import { Home, List, BarChart3, Info, Menu, X as XIcon } from 'lucide-react';
+import ChatAssistant from './ChatAssistant';
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const navItems = [
-    { path: '/', label: '首页 Home', icon: <Home size={20} /> },
-    { path: '/list', label: '案例库 Library', icon: <List size={20} /> },
-    { path: '/overview', label: '可视化 Overview', icon: <BarChart3 size={20} /> },
+    { path: '/', label: '首页 Home', icon: <Home size={18} /> },
+    { path: '/list', label: '案例库 Library', icon: <List size={18} /> },
+    { path: '/overview', label: '可视化 Overview', icon: <BarChart3 size={18} /> },
   ];
 
+  const showChat = location.pathname === '/list' || location.pathname.startsWith('/detail/');
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Navigation */}
-      <nav className="bg-arch-primary text-white shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            <div className="flex items-center space-x-2">
-              <span className="text-xl font-bold tracking-wider">SinoArch Atlas</span>
-              <span className="text-xs bg-arch-accent px-2 py-1 rounded">MVP v0.1</span>
-            </div>
-            <div className="hidden md:flex space-x-8">
+    <div className="min-h-screen bg-arch-bg flex flex-col font-sans">
+      {/* Navigation - Modern Glassmorphism */}
+      <nav className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+        isScrolled 
+          ? 'py-3 bg-white/80 backdrop-blur-xl shadow-premium border-b border-gray-100' 
+          : 'py-6 bg-transparent'
+      }`}>
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
+          <div className="flex justify-between items-center">
+            {/* Logo */}
+            <Link to="/" className="flex items-center gap-3 group">
+              <div className="w-10 h-10 bg-arch-primary rounded-xl flex items-center justify-center text-white shadow-lg shadow-arch-primary/20 group-hover:rotate-12 transition-transform duration-500">
+                <span className="font-black text-xl font-serif">S</span>
+              </div>
+              <div className="flex flex-col">
+                <span className={`text-xl font-black tracking-tighter font-serif transition-colors ${isScrolled || location.pathname !== '/' ? 'text-gray-900' : 'text-white'}`}>
+                  SinoArch <span className="text-arch-primary">Atlas</span>
+                </span>
+                <span className={`text-[10px] font-black uppercase tracking-[0.2em] transition-opacity ${isScrolled || location.pathname !== '/' ? 'text-gray-400' : 'text-white/60'}`}>
+                  MVP v0.1
+                </span>
+              </div>
+            </Link>
+
+            {/* Desktop Nav */}
+            <div className="hidden md:flex items-center gap-2">
               {navItems.map((item) => (
                 <Link
                   key={item.path}
                   to={item.path}
-                  className={`flex items-center space-x-1 hover:text-arch-secondary transition-colors ${
-                    location.pathname === item.path ? 'text-arch-secondary border-b-2 border-arch-secondary' : ''
+                  className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-bold transition-all duration-300 ${
+                    location.pathname === item.path
+                      ? 'bg-arch-primary text-white shadow-lg shadow-arch-primary/20'
+                      : isScrolled || location.pathname !== '/'
+                        ? 'text-gray-500 hover:text-arch-primary hover:bg-gray-50'
+                        : 'text-white/80 hover:text-white hover:bg-white/10'
                   }`}
                 >
                   {item.icon}
@@ -35,20 +68,68 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 </Link>
               ))}
             </div>
+
+            {/* Mobile Menu Toggle */}
+            <button 
+              className={`md:hidden p-2 rounded-xl transition-colors ${isScrolled || location.pathname !== '/' ? 'text-gray-900 hover:bg-gray-100' : 'text-white hover:bg-white/10'}`}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <XIcon size={24} /> : <Menu size={24} />}
+            </button>
           </div>
         </div>
       </nav>
 
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-40 bg-white animate-fade-in flex flex-col items-center justify-center p-8 space-y-8">
+          {navItems.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`flex items-center gap-4 text-2xl font-black font-serif ${
+                location.pathname === item.path ? 'text-arch-primary' : 'text-gray-900'
+              }`}
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
       {/* Main Content */}
-      <main className="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+      <main className={`flex-grow w-full relative transition-all duration-500 ${location.pathname === '/' ? 'pt-8' : 'pt-32'}`}>
         {children}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-gray-200 py-6">
-        <div className="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
-          <p>© 2026 SinoArch Atlas - 中国古代建筑交互可视化学习平台</p>
-          <p className="mt-1">Designed for International Students (HSK3+)</p>
+      {/* AI Chat Assistant */}
+      {showChat && <ChatAssistant />}
+
+      {/* Footer - Professional Minimalist */}
+      <footer className="bg-white border-t border-gray-100 py-12 mt-20">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-8">
+            <div className="flex flex-col items-center md:items-start gap-2">
+              <div className="flex items-center gap-2 font-black text-gray-900 font-serif">
+                <span>SinoArch</span>
+                <span className="text-arch-primary">Atlas</span>
+              </div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+                © 2026 中国古代建筑交互可视化学习平台
+              </p>
+            </div>
+            <div className="flex gap-8 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
+              <span className="hover:text-arch-primary cursor-pointer transition-colors">Privacy</span>
+              <span className="hover:text-arch-primary cursor-pointer transition-colors">Terms</span>
+              <span className="hover:text-arch-primary cursor-pointer transition-colors">Contact</span>
+            </div>
+            <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-full">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+              <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">System Operational</span>
+            </div>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,4 +1,4 @@
-export type BuildingType = '民居' | '官府' | '皇宫' | '桥梁';
+export type BuildingType = '民居' | '官府' | '皇宫' | '桥梁' | '宗教' | '防御';
 
 export interface Source {
   title: string;

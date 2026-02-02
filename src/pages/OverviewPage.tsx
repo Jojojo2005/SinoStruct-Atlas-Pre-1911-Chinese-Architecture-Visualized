@@ -35,7 +35,14 @@ const OverviewPage: React.FC = () => {
         data: data,
         itemStyle: {
           color: (params: any) => {
-            const colors: any = { '民居': '#CD853F', '桥梁': '#8B4513', '官府': '#D2B48C', '皇宫': '#A0522D' };
+            const colors: any = { 
+              '民居': '#CD853F', 
+              '桥梁': '#8B4513', 
+              '官府': '#D2B48C', 
+              '皇宫': '#A0522D',
+              '宗教': '#6B8E23',
+              '防御': '#708090'
+            };
             return colors[params.data.value[2]] || '#ccc';
           }
         },
@@ -51,7 +58,7 @@ const OverviewPage: React.FC = () => {
 
   // Data for Matrix Chart (Structure Tag x Building Type)
   const matrixOption = useMemo(() => {
-    const types = ['民居', '桥梁', '官府', '皇宫'];
+    const types = ['民居', '桥梁', '官府', '皇宫', '宗教', '防御'];
     const tags = Array.from(new Set(buildings.flatMap(b => b.structure_tags))).slice(0, 10);
     
     const matrixData: any[] = [];

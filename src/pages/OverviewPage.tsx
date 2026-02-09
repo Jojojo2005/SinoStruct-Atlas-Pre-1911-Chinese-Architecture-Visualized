@@ -4,6 +4,46 @@ import casesData from '../data/cases.json';
 import { BuildingCase } from '../types';
 import GeoDistributionMap from '../components/GeoDistributionMap';
 import SankeyFlowChart from '../components/SankeyFlowChart';
+import { Lightbulb, Info, ArrowRight, Eye, BookOpen, Search } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+interface InterpretiveLayerProps {
+  whatYouSee: string;
+  culturalMeaning: string;
+  example: { name: string; link: string };
+}
+
+const InterpretiveLayer: React.FC<InterpretiveLayerProps> = ({ whatYouSee, culturalMeaning, example }) => (
+  <div className="bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-4 h-full flex flex-col justify-center">
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-arch-primary font-bold text-sm uppercase tracking-wider">
+        <Eye size={16} /> What You See
+      </div>
+      <p className="text-gray-700 leading-relaxed text-sm">{whatYouSee}</p>
+    </div>
+    
+    <div className="w-full h-px bg-gray-200/50" />
+    
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-arch-accent font-bold text-sm uppercase tracking-wider">
+        <BookOpen size={16} /> Cultural Meaning
+      </div>
+      <p className="text-gray-700 leading-relaxed text-sm">{culturalMeaning}</p>
+    </div>
+
+    <div className="w-full h-px bg-gray-200/50" />
+
+    <div className="space-y-2">
+      <div className="flex items-center gap-2 text-blue-600 font-bold text-sm uppercase tracking-wider">
+        <Search size={16} /> Example
+      </div>
+      <Link to={example.link} className="inline-flex items-center gap-2 text-gray-900 font-bold hover:text-arch-primary transition-colors group">
+        {example.name}
+        <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform text-gray-400 group-hover:text-arch-primary" />
+      </Link>
+    </div>
+  </div>
+);
 
 const OverviewPage: React.FC = () => {
   const allBuildings = casesData as BuildingCase[];
@@ -116,11 +156,20 @@ const OverviewPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-12 animate-fade-in">
+    <div className="space-y-12 animate-fade-in pb-20">
       <header className="space-y-4">
-        <h1 className="text-3xl font-bold text-gray-900">可视化总览 Overview & Analytics</h1>
-        <p className="text-gray-500">
-          通过数据可视化探索中国古代建筑的宏观规律。 Explore macro patterns of ancient Chinese architecture through data.
+        <div className="flex items-center gap-3">
+           <div className="p-3 bg-arch-primary text-white rounded-xl shadow-lg shadow-arch-primary/20">
+             <Lightbulb size={28} />
+           </div>
+           <div>
+             <h1 className="text-3xl font-black text-gray-900 font-serif">Cultural Pattern Discovery Tool</h1>
+             <p className="text-arch-primary font-bold text-lg">文化规律发现工具</p>
+           </div>
+        </div>
+        <p className="text-gray-500 max-w-2xl text-lg">
+          Don't just look at data—understand the "Why" behind Chinese architecture. 
+          Use this tool to explore macro patterns and their cultural significance.
         </p>
         
         <div className={`p-4 rounded-xl border transition-all ${selectedProvince ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-100'}`}>
@@ -148,53 +197,91 @@ const OverviewPage: React.FC = () => {
         </div>
       </header>
 
-      <div className="grid gap-12">
-        {/* Timeline Chart */}
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 h-[400px]">
-          <ReactECharts option={timelineOption} style={{ height: '100%' }} />
-        </div>
+      <div className="space-y-16">
+        {/* Timeline Chart Card */}
+        <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
+          <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+             <h3 className="text-xl font-bold text-gray-900">1. Timeline Distribution (时间分布)</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">TEMPORAL</span>
+          </div>
+          <div className="grid lg:grid-cols-3">
+             <div className="lg:col-span-2 p-8 h-[400px]">
+                <ReactECharts option={timelineOption} style={{ height: '100%' }} />
+             </div>
+             <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
+                <InterpretiveLayer 
+                   whatYouSee="Most surviving wooden structures (orange/brown dots) are clustered in the Song, Liao, Jin, and Yuan dynasties (10th-14th century)."
+                   culturalMeaning="This reflects the maturity of timber construction techniques (e.g., standardisation of Dougong) and strong state/religious patronage during these periods."
+                   example={{ name: "Foguang Temple (Tang Dynasty)", link: "/detail/case-001" }}
+                />
+             </div>
+          </div>
+        </section>
 
-        {/* Geo Distribution Map */}
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 h-[600px]">
-          <GeoDistributionMap 
-            data={allBuildings} 
-            selectedRegion={selectedProvince} 
-            onRegionClick={handleRegionClick} 
-          />
-        </div>
+        {/* Geo Distribution Map Card */}
+        <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
+          <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+             <h3 className="text-xl font-bold text-gray-900">2. Spatial Distribution (地理空间)</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">SPATIAL</span>
+          </div>
+          <div className="grid lg:grid-cols-3">
+             <div className="lg:col-span-2 p-8 h-[600px]">
+                <GeoDistributionMap 
+                  data={allBuildings} 
+                  selectedRegion={selectedProvince} 
+                  onRegionClick={handleRegionClick} 
+                />
+             </div>
+             <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
+                <InterpretiveLayer 
+                   whatYouSee="A dense cluster in Shanxi (North) and a secondary cluster in the Jiangnan region (Southeast)."
+                   culturalMeaning="Shanxi's dry climate turned it into a 'Museum on Ground' for early wood structures. The southern cluster reflects the economic shift to the Yangtze region in later dynasties."
+                   example={{ name: "Foguang Temple (Shanxi)", link: "/detail/case-001" }}
+                />
+             </div>
+          </div>
+        </section>
 
-        {/* Matrix Chart */}
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 h-[600px]">
-          <ReactECharts option={matrixOption} style={{ height: '100%' }} />
-        </div>
+        {/* Matrix Chart Card */}
+        <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
+          <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+             <h3 className="text-xl font-bold text-gray-900">3. Structural Correlation (结构关联)</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">STRUCTURAL</span>
+          </div>
+          <div className="grid lg:grid-cols-3">
+             <div className="lg:col-span-2 p-8 h-[500px]">
+                <ReactECharts option={matrixOption} style={{ height: '100%' }} />
+             </div>
+             <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
+                <InterpretiveLayer 
+                   whatYouSee="Complex elements like 'Dougong' (Brackets) strongly correlate with Palace and Temple types, while absent in simple Civil Dwellings."
+                   culturalMeaning="Architecture was a status symbol. The 'Code of Building Standards' (Yingzao Fashi) strictly regulated structural complexity based on social hierarchy."
+                   example={{ name: "Foguang Temple (Dougong)", link: "/detail/case-001" }}
+                />
+             </div>
+          </div>
+        </section>
 
-        {/* Sankey Flow Chart */}
-        <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 h-[600px]">
-          <SankeyFlowChart data={filteredBuildings} />
-        </div>
+        {/* Sankey Flow Chart Card */}
+        <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
+          <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+             <h3 className="text-xl font-bold text-gray-900">4. Material & Logic Flow (逻辑流向)</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">LOGICAL</span>
+          </div>
+          <div className="grid lg:grid-cols-3">
+             <div className="lg:col-span-2 p-8 h-[600px]">
+                <SankeyFlowChart data={filteredBuildings} />
+             </div>
+             <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
+                <InterpretiveLayer 
+                   whatYouSee="Strong flows: 'Wood' → 'Beam-Lift' → 'Palace/Temple'; 'Stone' → 'Arch' → 'Bridge'."
+                   culturalMeaning="Material dictates structure. Wood was chosen for 'living' spaces (flexibility) despite decay, while Stone was reserved for 'eternal' infrastructure like bridges."
+                   example={{ name: "Foguang Temple (Wood)", link: "/detail/case-001" }}
+                />
+             </div>
+          </div>
+        </section>
       </div>
-
-      <section className="bg-arch-primary bg-opacity-5 p-8 rounded-2xl border border-arch-primary border-opacity-10">
-        <h2 className="text-xl font-bold text-arch-primary mb-4">数据洞察 Insights</h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 text-sm text-gray-700 leading-relaxed">
-          <div className="space-y-2">
-            <p className="font-bold">时间分布 Time Distribution:</p>
-            <p>15个案例覆盖了从隋代 (595年) 到清末 (1911年) 的广阔时空。其中明清时期的民居与宫殿保存最为完整，而早期建筑则以石质桥梁为主。</p>
-          </div>
-          <div className="space-y-2">
-            <p className="font-bold">地理空间分布 Spatial Distribution:</p>
-            <p>地图显示案例主要集中在华北（山西、北京）和东南沿海（福建、广东、江苏、浙江）。山西作为“中国古代建筑艺术博物馆”，贡献了最多的早期宗教建筑，而东南地区则保留了独特的地域性民居系统。</p>
-          </div>
-          <div className="space-y-2">
-            <p className="font-bold">结构关联 Structural Correlation:</p>
-            <p>矩阵图清晰展示了“斗拱”在皇宫与官府建筑中的高频出现，而“院落”则是民居与官府共有的核心空间特征。桥梁则展现了独特的“券拱”结构体系。</p>
-          </div>
-          <div className="space-y-2">
-            <p className="font-bold">逻辑流向 Flow Logic:</p>
-            <p>桑基图揭示了建筑类型与材质选择的必然联系。如“桥梁-石材-拱券”的工程闭环，以及“皇宫/宗教-木材-斗拱/抬梁”的体系传承，体现了中国古代建筑高度标准化的结构模数思想。</p>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, BrainCircuit, Search, Map, List, BarChart3, Info, ArrowRight } from 'lucide-react';
+import { ShieldCheck, BrainCircuit, Search, Map, List, BarChart3, Info, ArrowRight, Star, Compass } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Home: React.FC = () => {
@@ -23,64 +23,92 @@ const Home: React.FC = () => {
             <h1 className="text-5xl md:text-7xl font-black text-white tracking-tighter font-serif">
               SINOARCH <span className="text-arch-primary">ATLAS</span>
             </h1>
-            <p className="text-2xl md:text-3xl text-gray-200 font-medium tracking-wide">
-              中国古代建筑结构与空间交互可视化平台
+            <p className="text-2xl md:text-3xl text-gray-200 font-medium tracking-wide font-serif">
+              An interactive learning platform for understanding Chinese traditional architecture and culture.
             </p>
           </div>
           
-          <p className="max-w-2xl text-gray-300 text-lg md:text-xl leading-relaxed animate-slide-up [animation-delay:200ms]">
-            探索中国古代建筑（1911年以前）的结构逻辑与空间美学。
-            为全球学习者设计的 HSK3+ 交互式双语学习系统。
-          </p>
+          <div className="animate-slide-up [animation-delay:200ms] space-y-4">
+             <p className="max-w-2xl mx-auto text-gray-300 text-lg md:text-xl leading-relaxed">
+               Welcome, global learners! Start your journey into the structural logic and spatial aesthetics of ancient China (pre-1911).
+             </p>
+             <p className="text-arch-accent font-medium">HSK3+ Friendly • Expert Verified • Interactive 3D</p>
+          </div>
 
-          <div className="flex flex-col sm:flex-row justify-center gap-6 pt-4 animate-slide-up [animation-delay:400ms]">
-            <Link 
-              to="/list" 
-              className="group bg-arch-primary text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-opacity-90 transition-all flex items-center gap-3 shadow-xl hover:shadow-arch-primary/20"
-            >
-              <Search size={22} /> 进入案例库 Explore Library
-              <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-            </Link>
+          <div className="flex flex-col sm:flex-row justify-center gap-6 pt-8 animate-slide-up [animation-delay:400ms]">
             <Link 
               to="/overview" 
-              className="glass text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-white/20 transition-all flex items-center gap-3 shadow-xl border-white/30"
+              className="group bg-arch-primary text-white px-12 py-5 rounded-full font-bold text-xl hover:bg-opacity-90 transition-all flex items-center gap-3 shadow-xl hover:shadow-arch-primary/20"
             >
-              <BarChart3 size={22} /> 统计视图 Data View
+              Start Your Journey
+              <ArrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Feature Section - Clean, Grid-based Layout */}
-      <section className="max-w-7xl mx-auto px-4 grid md:grid-cols-3 gap-8 animate-slide-up [animation-delay:600ms]">
-        {[
-          {
-            icon: <List size={32} />,
-            title: "15个精选案例",
-            desc: "涵盖民居、官府、皇宫等六大类型，中英双语深度解析。",
-            color: "bg-red-50 text-arch-primary"
-          },
-          {
-            icon: <BarChart3 size={32} />,
-            title: "交互式可视化",
-            desc: "通过时间轴与多维矩阵探索建筑演变与功能联系。",
-            color: "bg-blue-50 text-blue-600"
-          },
-          {
-            icon: <Info size={32} />,
-            title: "智能术语系统",
-            desc: "专为国际生设计的 HSK3+ 术语卡片与 AI 实时辅助。",
-            color: "bg-amber-50 text-arch-accent"
-          }
-        ].map((item, idx) => (
-          <div key={idx} className="group p-8 bg-white rounded-3xl shadow-premium hover:shadow-hover transition-all duration-500 border border-gray-100 hover:-translate-y-2">
-            <div className={`w-16 h-16 ${item.color} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500`}>
-              {item.icon}
-            </div>
-            <h3 className="text-xl font-bold mb-3 text-gray-900">{item.title}</h3>
-            <p className="text-gray-500 leading-relaxed">{item.desc}</p>
-          </div>
-        ))}
+      {/* Beginner's Roadmap Section */}
+      <section className="max-w-7xl mx-auto px-4 space-y-10 animate-slide-up [animation-delay:600ms]">
+        <div className="text-center space-y-4">
+           <div className="inline-flex items-center gap-2 px-4 py-2 bg-arch-primary/10 text-arch-primary rounded-full text-sm font-black uppercase tracking-widest">
+             <Map size={16} /> Beginner's Roadmap
+           </div>
+           <h2 className="text-3xl md:text-4xl font-black text-gray-900 font-serif">How to Start Learning?</h2>
+           <p className="text-gray-500 max-w-xl mx-auto text-lg">
+             Follow this 3-step guide to build your knowledge from macro history to micro details.
+           </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 relative">
+           {/* Connecting Line (Desktop Only) */}
+           <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gray-100 -z-10"></div>
+
+           {[
+             {
+               step: "Step 1",
+               title: "The Big Picture",
+               sub: "宏观视野",
+               desc: "Understand the timeline & geography.",
+               icon: <Map size={32} />,
+               color: "bg-blue-50 text-blue-600",
+               link: "/overview",
+               btn: "View Map"
+             },
+             {
+               step: "Step 2",
+               title: "Start with a Classic",
+               sub: "经典入门",
+               desc: "Deep dive into China's No.1 Treasure.",
+               icon: <Star size={32} />,
+               color: "bg-amber-50 text-amber-600",
+               link: "/detail/case-001",
+               btn: "Visit Foguang Temple"
+             },
+             {
+               step: "Step 3",
+               title: "Browse Collection",
+               sub: "自由探索",
+               desc: "Explore 15 curated masterpieces.",
+               icon: <Compass size={32} />,
+               color: "bg-red-50 text-arch-primary",
+               link: "/list",
+               btn: "Explore Library"
+             }
+           ].map((item, idx) => (
+             <Link key={idx} to={item.link} className="group relative bg-white p-8 rounded-3xl shadow-premium border border-gray-100 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center">
+               <div className={`w-20 h-20 ${item.color} rounded-2xl flex items-center justify-center mb-6 shadow-inner group-hover:scale-110 transition-transform duration-500`}>
+                 {item.icon}
+               </div>
+               <div className="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">{item.step}</div>
+               <h3 className="text-xl font-bold text-gray-900 mb-1">{item.title}</h3>
+               <p className="text-sm font-medium text-gray-400 mb-4">{item.sub}</p>
+               <p className="text-gray-600 mb-8 flex-grow">{item.desc}</p>
+               <div className="px-6 py-2 rounded-full bg-gray-50 text-gray-900 font-bold text-sm group-hover:bg-arch-primary group-hover:text-white transition-colors">
+                 {item.btn}
+               </div>
+             </Link>
+           ))}
+        </div>
       </section>
 
       {/* Compliance & AI Section - Modern Refined Design */}

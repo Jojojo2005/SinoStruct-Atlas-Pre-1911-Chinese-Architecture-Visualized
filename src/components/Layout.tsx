@@ -44,7 +44,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   SinoArch <span className="text-arch-primary">Atlas</span>
                 </span>
                 <span className={`text-[10px] font-black uppercase tracking-[0.2em] transition-opacity ${isScrolled || location.pathname !== '/' ? 'text-gray-400' : 'text-white/60'}`}>
-                  v1.1
+                  v1.2
                 </span>
               </div>
             </Link>

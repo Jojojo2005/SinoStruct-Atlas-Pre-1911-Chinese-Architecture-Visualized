@@ -2,7 +2,49 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import casesData from '../data/cases.json';
 import { BuildingCase } from '../types';
-import { ChevronLeft, MapPin, Calendar, BookOpen, ExternalLink, Cpu, Tag, ChevronRight, Share2, Info } from 'lucide-react';
+import { glossary } from '../data/glossary';
+import ProvinceMap from '../components/ProvinceMap';
+import { ChevronLeft, MapPin, Calendar, BookOpen, ExternalLink, Cpu, Tag, ChevronRight, Share2, Info, ChevronDown } from 'lucide-react';
+
+const TermCard: React.FC<{ term: string }> = ({ term }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const definition = glossary[term] || {
+    zh: "这是一个古代建筑中非常重要的结构要素。",
+    en: "This is a very important structural element in ancient architecture."
+  };
+
+  return (
+    <div 
+      onClick={() => setIsExpanded(!isExpanded)}
+      className={`glass-dark p-4 rounded-2xl border-white/5 group/card hover:border-arch-accent/50 transition-all cursor-pointer relative overflow-hidden ${isExpanded ? 'bg-white/10' : ''}`}
+    >
+      <div className="flex justify-between items-center mb-2">
+        <span className="font-bold text-arch-accent text-lg">{term}</span>
+        <div className={`transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`}>
+           {isExpanded ? <Tag size={14} className="text-arch-accent" /> : <ChevronDown size={14} className="text-gray-500" />}
+        </div>
+      </div>
+      
+      <div className={`transition-all duration-500 ease-in-out overflow-hidden ${isExpanded ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
+        <div className="pt-2 space-y-2">
+           <p className="text-sm text-gray-200 leading-relaxed font-medium">
+             {definition.zh}
+           </p>
+           <p className="text-xs text-gray-400 leading-relaxed italic border-t border-white/10 pt-2">
+             {definition.en}
+           </p>
+        </div>
+      </div>
+      
+      {!isExpanded && (
+        <p className="text-xs text-gray-500 mt-1 flex items-center gap-2">
+           <span className="w-1.5 h-1.5 bg-arch-accent rounded-full animate-pulse"></span>
+           Tap to learn more
+        </p>
+      )}
+    </div>
+  );
+};
 
 const DetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -65,7 +107,7 @@ const DetailPage: React.FC = () => {
       <div className="grid lg:grid-cols-12 gap-12">
         
         {/* Left Column: Visuals & Gallery (7 cols) */}
-        <div className="lg:col-span-7 space-y-8">
+        <div className="lg:col-span-7 flex flex-col gap-8">
           <div className="relative aspect-[4/3] bg-gray-100 rounded-[2rem] overflow-hidden shadow-premium group">
             {building.media && building.media.length > 0 ? (
               <>
@@ -133,10 +175,22 @@ const DetailPage: React.FC = () => {
               </span>
             ))}
           </div>
+
+          {/* Map Section - Minimalist Province Map */}
+          {building.province && building.latitude && building.longitude && (
+             <div className="w-full flex-1 min-h-[320px]">
+                <ProvinceMap 
+                  provinceName={building.province}
+                  targetLat={building.latitude}
+                  targetLng={building.longitude}
+                  targetName={building.name_zh}
+                />
+             </div>
+          )}
         </div>
 
         {/* Right Column: Info & Text (5 cols) */}
-        <div className="lg:col-span-5 space-y-10">
+        <div className="lg:col-span-5 flex flex-col gap-10">
           <header className="space-y-4">
             <div className="inline-block px-4 py-1.5 bg-arch-primary/10 text-arch-primary rounded-full text-[10px] font-black uppercase tracking-[0.2em]">
               {building.type}
@@ -192,7 +246,7 @@ const DetailPage: React.FC = () => {
           </section>
 
           {/* AI Glossary Card - Modernized */}
-          <section className="bg-slate-900 p-8 rounded-[2rem] text-white shadow-2xl relative overflow-hidden group">
+          <section className="bg-slate-900 p-8 rounded-[2rem] text-white shadow-2xl relative overflow-hidden group flex-1 flex flex-col justify-center">
             <div className="absolute -right-4 -top-4 opacity-10 group-hover:scale-125 transition-transform duration-1000">
               <Cpu size={120} />
             </div>
@@ -206,17 +260,8 @@ const DetailPage: React.FC = () => {
               </div>
               
               <div className="space-y-3">
-                {building.structure_tags.slice(0, 2).map(tag => (
-                  <div key={tag} className="glass-dark p-4 rounded-2xl border-white/5 group/card hover:border-arch-accent/50 transition-all">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="font-bold text-arch-accent text-lg">{tag}</span>
-                      <Tag size={14} className="opacity-30" />
-                    </div>
-                    <p className="text-sm text-gray-400 leading-relaxed">
-                      AI 解释: 这是一个古代建筑中非常重要的结构要素。
-                      (AI Explains: This is a very important structural element.)
-                    </p>
-                  </div>
+                {building.structure_tags.slice(0, 3).map(tag => (
+                  <TermCard key={tag} term={tag} />
                 ))}
               </div>
               <p className="text-[10px] text-gray-500 text-center italic tracking-wider">

@@ -21,6 +21,9 @@ export interface BuildingCase {
   year_start: number;
   year_end: number;
   region: string;
+  province?: string;
+  latitude?: number;
+  longitude?: number;
   structure_tags: string[];
   material_tags: string[];
   function_tags: string[];

@@ -98,10 +98,15 @@ const OverviewPage: React.FC = () => {
           }
         },
         label: {
-          show: true,
+          show: false,
           position: 'top',
           formatter: '{b}',
           fontSize: 10
+        },
+        emphasis: {
+          label: {
+            show: true
+          }
         }
       }]
     };

@@ -88,7 +88,7 @@ const DetailPage: React.FC = () => {
       {/* Top Navigation Bar */}
       <nav className="flex items-center justify-between py-6 border-b border-gray-100">
         <button 
-          onClick={() => navigate(-1)}
+          onClick={() => navigate('/list')}
           className="group flex items-center gap-2 text-gray-400 hover:text-arch-primary transition-colors font-bold text-sm uppercase tracking-widest"
         >
           <div className="p-2 bg-gray-50 rounded-full group-hover:bg-arch-primary/10 transition-colors">
@@ -277,13 +277,19 @@ const DetailPage: React.FC = () => {
         <h2 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">References 学术来源</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {building.sources.map((source, idx) => (
-            <div key={idx} className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl group hover:bg-white hover:shadow-premium transition-all cursor-pointer border border-transparent hover:border-gray-100">
+            <a 
+              key={idx} 
+              href={source.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between p-4 bg-gray-50 rounded-2xl group hover:bg-white hover:shadow-premium transition-all cursor-pointer border border-transparent hover:border-gray-100"
+            >
               <div className="flex flex-col">
                 <span className="text-sm font-bold text-gray-900 truncate max-w-[200px]">{source.title}</span>
                 <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{source.author}, {source.year}</span>
               </div>
               <ExternalLink size={16} className="text-gray-300 group-hover:text-arch-primary transition-colors" />
-            </div>
+            </a>
           ))}
         </div>
       </section>

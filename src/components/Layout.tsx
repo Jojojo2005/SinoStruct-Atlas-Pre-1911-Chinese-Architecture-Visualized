@@ -1,20 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, List, BarChart3, Info, Menu, X as XIcon } from 'lucide-react';
+import { Home, List, BarChart3, Info, Menu, X as XIcon, ArrowUp } from 'lucide-react';
 import ChatAssistant from './ChatAssistant';
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
+      setShowScrollTop(window.scrollY > 300);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  };
 
   const navItems = [
     { path: '/', label: '首页 Home', icon: <Home size={18} /> },
@@ -108,7 +117,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       {showChat && <ChatAssistant />}
 
       {/* Footer - Professional Minimalist */}
-      <footer className="bg-white border-t border-gray-100 py-12 mt-20">
+      <footer className="bg-white border-t border-gray-100 py-12 mt-20 relative">
         <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-10">
           <div className="flex flex-col md:flex-row justify-between items-center gap-8">
             <div className="flex flex-col items-center md:items-start gap-2">
@@ -131,6 +140,17 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </div>
         </div>
+
+        {/* Scroll to Top Button */}
+        <button
+          onClick={scrollToTop}
+          className={`fixed bottom-24 right-8 z-40 p-3 bg-white border border-gray-100 rounded-full shadow-premium text-gray-600 hover:text-arch-primary hover:scale-110 transition-all duration-300 ${
+            showScrollTop ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0 pointer-events-none'
+          }`}
+          aria-label="Back to top"
+        >
+          <ArrowUp size={24} />
+        </button>
       </footer>
     </div>
   );

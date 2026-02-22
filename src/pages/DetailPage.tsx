@@ -4,14 +4,19 @@ import casesData from '../data/cases.json';
 import { BuildingCase } from '../types';
 import { glossary } from '../data/glossary';
 import ProvinceMap from '../components/ProvinceMap';
-import { ChevronLeft, MapPin, Calendar, BookOpen, ExternalLink, Cpu, Tag, ChevronRight, Share2, Info, ChevronDown } from 'lucide-react';
+import { ChevronLeft, MapPin, Calendar, ExternalLink, Cpu, Tag, ChevronRight, Share2, Info, ChevronDown } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const TermCard: React.FC<{ term: string }> = ({ term }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { language, t } = useLanguage();
   const definition = glossary[term] || {
     zh: "这是一个古代建筑中非常重要的结构要素。",
     en: "This is a very important structural element in ancient architecture."
   };
+
+  const primaryDef = language === 'zh' ? definition.zh : definition.en;
+  const secondaryDef = language === 'zh' ? definition.en : definition.zh;
 
   return (
     <div 
@@ -28,10 +33,10 @@ const TermCard: React.FC<{ term: string }> = ({ term }) => {
       <div className={`transition-all duration-500 ease-in-out overflow-hidden ${isExpanded ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}>
         <div className="pt-2 space-y-2">
            <p className="text-sm text-gray-200 leading-relaxed font-medium">
-             {definition.zh}
+             {primaryDef}
            </p>
            <p className="text-xs text-gray-400 leading-relaxed italic border-t border-white/10 pt-2">
-             {definition.en}
+             {secondaryDef}
            </p>
         </div>
       </div>
@@ -39,7 +44,7 @@ const TermCard: React.FC<{ term: string }> = ({ term }) => {
       {!isExpanded && (
         <p className="text-xs text-gray-500 mt-1 flex items-center gap-2">
            <span className="w-1.5 h-1.5 bg-arch-accent rounded-full animate-pulse"></span>
-           Tap to learn more
+           {t('detail.ai_glossary.tap_to_learn')}
         </p>
       )}
     </div>
@@ -49,6 +54,7 @@ const TermCard: React.FC<{ term: string }> = ({ term }) => {
 const DetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { t, language } = useLanguage();
   const buildings = casesData as BuildingCase[];
   
   const building = useMemo(() => buildings.find(b => b.id === id), [id, buildings]);
@@ -69,8 +75,8 @@ const DetailPage: React.FC = () => {
         <div className="p-6 bg-gray-100 rounded-full text-gray-400">
           <Info size={48} />
         </div>
-        <p className="text-xl font-bold text-gray-900 font-serif">案例未找到 Case not found.</p>
-        <Link to="/list" className="text-arch-primary hover:underline font-bold">返回案例库 Back to list</Link>
+        <p className="text-xl font-bold text-gray-900 font-serif">{t('detail.case_not_found')}</p>
+        <Link to="/list" className="text-arch-primary hover:underline font-bold">{t('detail.back_to_list')}</Link>
       </div>
     );
   }
@@ -94,7 +100,7 @@ const DetailPage: React.FC = () => {
           <div className="p-2 bg-gray-50 rounded-full group-hover:bg-arch-primary/10 transition-colors">
             <ChevronLeft size={18} />
           </div>
-          Back to Archive
+          {t('detail.back_to_archive')}
         </button>
         <div className="flex items-center gap-4">
           <button className="p-2 bg-gray-50 rounded-full text-gray-400 hover:text-arch-primary transition-colors">
@@ -116,7 +122,7 @@ const DetailPage: React.FC = () => {
                     <img 
                       key={index}
                       src={item.url} 
-                      alt={`${building.name_zh} - ${index + 1}`}
+                      alt={`${language === 'zh' ? building.name_zh : building.name_en} - ${index + 1}`}
                       className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${index === currentImageIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}
                     />
                   ))}
@@ -156,13 +162,13 @@ const DetailPage: React.FC = () => {
                 )}
                 
                 <div className="absolute bottom-8 left-8 text-white z-20 font-black text-[10px] uppercase tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  {building.name_zh} • IMAGE {currentImageIndex + 1} / {building.media.length}
+                  {language === 'zh' ? building.name_zh : building.name_en} • {t('detail.image_counter')} {currentImageIndex + 1} / {building.media.length}
                 </div>
               </>
             ) : (
               <div className="w-full h-full flex flex-col items-center justify-center text-gray-300">
                 <Info size={48} className="mb-4" />
-                <p className="text-xl font-serif">Visual Assets Pending</p>
+                <p className="text-xl font-serif">{t('detail.visual_assets_pending')}</p>
               </div>
             )}
           </div>
@@ -183,7 +189,7 @@ const DetailPage: React.FC = () => {
                   provinceName={building.province}
                   targetLat={building.latitude}
                   targetLng={building.longitude}
-                  targetName={building.name_zh}
+                  targetName={language === 'zh' ? building.name_zh : building.name_en}
                 />
              </div>
           )}
@@ -196,10 +202,10 @@ const DetailPage: React.FC = () => {
               {building.type}
             </div>
             <h1 className="text-5xl md:text-6xl font-black text-gray-900 font-serif leading-tight">
-              {building.name_zh}
+              {language === 'zh' ? building.name_zh : building.name_en}
             </h1>
             <p className="text-2xl text-gray-400 font-medium italic tracking-tight border-l-4 border-gray-100 pl-4">
-              {building.name_en}
+              {language === 'zh' ? building.name_en : building.name_zh}
             </p>
           </header>
 
@@ -209,14 +215,14 @@ const DetailPage: React.FC = () => {
               <div className="p-3 bg-arch-primary/5 text-arch-primary rounded-xl w-fit mb-4 group-hover:scale-110 transition-transform">
                 <MapPin size={24} />
               </div>
-              <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">Region</p>
+              <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">{t('detail.region')}</p>
               <p className="text-xl font-bold text-gray-900 font-serif">{building.region}</p>
             </div>
             <div className="p-6 bg-white rounded-3xl border border-gray-50 shadow-premium group hover:border-arch-primary/20 transition-colors">
               <div className="p-3 bg-arch-primary/5 text-arch-primary rounded-xl w-fit mb-4 group-hover:scale-110 transition-transform">
                 <Calendar size={24} />
               </div>
-              <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">Period</p>
+              <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">{t('detail.period')}</p>
               <p className="text-xl font-bold text-gray-900 font-serif">
                 {building.year_start}{building.year_start !== building.year_end ? `-${building.year_end}` : ''}
               </p>
@@ -227,19 +233,19 @@ const DetailPage: React.FC = () => {
           <section className="space-y-6">
             <h2 className="text-sm font-black text-gray-900 flex items-center gap-3 uppercase tracking-[0.2em]">
               <div className="w-8 h-px bg-arch-primary" />
-              Summary 简介
+              {t('detail.summary')}
             </h2>
             <div className="space-y-8">
               <div className="relative group">
                 <div className="absolute -left-4 top-0 bottom-0 w-1 bg-arch-primary/20 rounded-full group-hover:bg-arch-primary transition-colors" />
                 <p className="text-gray-900 font-serif text-xl leading-relaxed">
-                  {building.summary_zh}
+                  {language === 'zh' ? building.summary_zh : building.summary_en}
                 </p>
               </div>
               <div className="relative group">
                 <div className="absolute -left-4 top-0 bottom-0 w-1 bg-gray-200 rounded-full group-hover:bg-gray-400 transition-colors" />
                 <p className="text-gray-500 font-medium italic text-lg leading-relaxed">
-                  {building.summary_en}
+                  {language === 'zh' ? building.summary_en : building.summary_zh}
                 </p>
               </div>
             </div>
@@ -254,9 +260,9 @@ const DetailPage: React.FC = () => {
               <div className="flex justify-between items-center">
                 <h2 className="text-xl font-black flex items-center gap-3 uppercase tracking-widest">
                   <Cpu size={24} className="text-arch-accent" />
-                  AI Glossary
+                  {t('detail.ai_glossary.title')}
                 </h2>
-                <span className="text-[10px] bg-white/10 text-arch-accent px-3 py-1 rounded-full font-black tracking-widest uppercase">HSK3+</span>
+                <span className="text-[10px] bg-white/10 text-arch-accent px-3 py-1 rounded-full font-black tracking-widest uppercase">{t('detail.ai_glossary.badge')}</span>
               </div>
               
               <div className="space-y-3">
@@ -265,7 +271,7 @@ const DetailPage: React.FC = () => {
                 ))}
               </div>
               <p className="text-[10px] text-gray-500 text-center italic tracking-wider">
-                Expert-Verified AI Content • 基于 HSK3+ 词汇体系
+                {t('detail.ai_glossary.footer')}
               </p>
             </div>
           </section>
@@ -274,7 +280,7 @@ const DetailPage: React.FC = () => {
 
       {/* Footer Sources */}
       <section className="pt-12 border-t border-gray-100 space-y-6">
-        <h2 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">References 学术来源</h2>
+        <h2 className="text-[10px] font-black text-gray-400 uppercase tracking-[0.3em]">{t('detail.references')}</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {building.sources.map((source, idx) => (
             <a 

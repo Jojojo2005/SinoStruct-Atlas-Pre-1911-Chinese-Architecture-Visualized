@@ -2,9 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, List, BarChart3, Info, Menu, X as XIcon, ArrowUp } from 'lucide-react';
 import ChatAssistant from './ChatAssistant';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from './LanguageToggle';
 
 const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const location = useLocation();
+  const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -26,9 +29,9 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   };
 
   const navItems = [
-    { path: '/', label: '首页 Home', icon: <Home size={18} /> },
-    { path: '/list', label: '案例库 Library', icon: <List size={18} /> },
-    { path: '/overview', label: '可视化 Overview', icon: <BarChart3 size={18} /> },
+    { path: '/', label: t('nav.home'), icon: <Home size={18} /> },
+    { path: '/list', label: t('nav.library'), icon: <List size={18} /> },
+    { path: '/overview', label: t('nav.overview'), icon: <BarChart3 size={18} /> },
   ];
 
   const showChat = location.pathname === '/list' || location.pathname.startsWith('/detail/');
@@ -53,7 +56,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   SinoArch <span className="text-arch-primary">Atlas</span>
                 </span>
                 <span className={`text-[10px] font-black uppercase tracking-[0.2em] transition-opacity ${isScrolled || location.pathname !== '/' ? 'text-gray-400' : 'text-white/60'}`}>
-                  v1.2
+                  v1.3
                 </span>
               </div>
             </Link>
@@ -76,6 +79,13 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                   <span>{item.label}</span>
                 </Link>
               ))}
+              <div className={`w-px h-6 mx-2 ${isScrolled || location.pathname !== '/' ? 'bg-gray-200' : 'bg-white/20'}`} />
+              <LanguageToggle 
+                className={isScrolled || location.pathname !== '/' 
+                  ? 'text-gray-500 hover:text-arch-primary hover:bg-gray-50' 
+                  : 'text-white/80 hover:text-white hover:bg-white/10'
+                } 
+              />
             </div>
 
             {/* Mobile Menu Toggle */}
@@ -105,6 +115,9 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               <span>{item.label}</span>
             </Link>
           ))}
+          <div className="pt-8 border-t border-gray-100 w-full flex justify-center">
+             <LanguageToggle className="text-gray-900 hover:bg-gray-50 px-6 py-3" />
+          </div>
         </div>
       )}
 
@@ -126,17 +139,17 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                 <span className="text-arch-primary">Atlas</span>
               </div>
               <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                © 2026 中国古代建筑交互可视化学习平台
+                {t('footer.copyright')}
               </p>
             </div>
             <div className="flex gap-8 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
-              <span className="hover:text-arch-primary cursor-pointer transition-colors">Privacy</span>
-              <span className="hover:text-arch-primary cursor-pointer transition-colors">Terms</span>
-              <span className="hover:text-arch-primary cursor-pointer transition-colors">Contact</span>
+              <span className="hover:text-arch-primary cursor-pointer transition-colors">{t('footer.privacy')}</span>
+              <span className="hover:text-arch-primary cursor-pointer transition-colors">{t('footer.terms')}</span>
+              <span className="hover:text-arch-primary cursor-pointer transition-colors">{t('footer.contact')}</span>
             </div>
             <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 rounded-full">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-              <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">System Operational</span>
+              <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t('footer.system')}</span>
             </div>
           </div>
         </div>

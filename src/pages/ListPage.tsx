@@ -3,8 +3,10 @@ import casesData from '../data/cases.json';
 import { BuildingCase, BuildingType } from '../types';
 import CaseCard from '../components/CaseCard';
 import { Search, Filter, X, Grid, Layout as LayoutIcon } from 'lucide-react';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const ListPage: React.FC = () => {
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedType, setSelectedType] = useState<BuildingType | 'All'>('All');
   const [selectedMaterial, setSelectedMaterial] = useState<string | 'All'>('All');
@@ -31,21 +33,45 @@ const ListPage: React.FC = () => {
     });
   }, [searchTerm, selectedType, selectedMaterial, buildings]);
 
+  const getTypeLabel = (type: string) => {
+    switch (type) {
+      case 'All': return t('list.filters.types.all');
+      case '民居': return t('list.filters.types.civil');
+      case '桥梁': return t('list.filters.types.bridge');
+      case '官府': return t('list.filters.types.official');
+      case '皇宫': return t('list.filters.types.palace');
+      case '宗教': return t('list.filters.types.religious');
+      case '防御': return t('list.filters.types.defense');
+      default: return type;
+    }
+  };
+
+  const getMaterialLabel = (material: string) => {
+    switch (material) {
+      case 'All': return t('list.filters.materials.all');
+      case '木': return t('list.filters.materials.wood');
+      case '石': return t('list.filters.materials.stone');
+      case '砖': return t('list.filters.materials.brick');
+      case '土': return t('list.filters.materials.earth');
+      default: return material;
+    }
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 space-y-12 animate-fade-in">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-gray-100 pb-10">
         <div className="space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-arch-primary/10 text-arch-primary rounded-full text-xs font-black uppercase tracking-widest">
-            <LayoutIcon size={14} /> Case Archive
+            <LayoutIcon size={14} /> {t('list.header.badge')}
           </div>
-          <h1 className="text-4xl md:text-5xl font-black text-gray-900 font-serif">建筑案例库</h1>
+          <h1 className="text-4xl md:text-5xl font-black text-gray-900 font-serif">{t('list.header.title')}</h1>
           <p className="text-gray-400 text-lg font-medium max-w-xl leading-relaxed">
-            深度解析 15 个精选古代建筑案例，通过结构、空间与功能的交织，探索华夏建筑之美。
+            {t('list.header.description')}
           </p>
         </div>
         <div className="flex items-center gap-4 text-sm font-bold text-gray-400">
           <span className="text-gray-900 text-2xl font-serif">{filteredBuildings.length}</span>
-          <span className="uppercase tracking-widest">Selected Cases</span>
+          <span className="uppercase tracking-widest">{t('list.header.selected_cases')}</span>
         </div>
       </header>
 
@@ -57,7 +83,7 @@ const ListPage: React.FC = () => {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
             <input
               type="text"
-              placeholder="搜索名称、地域或关键词 Search cases..."
+              placeholder={t('list.filters.search_placeholder')}
               className="w-full pl-12 pr-12 py-4 rounded-2xl bg-gray-50 border-none focus:ring-2 focus:ring-arch-primary/20 outline-none transition-all font-medium text-gray-700"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -87,7 +113,7 @@ const ListPage: React.FC = () => {
                       : 'text-gray-500 hover:text-gray-900'
                     }`}
                   >
-                    {type}
+                    {getTypeLabel(type)}
                   </button>
                 ))}
               </div>
@@ -101,7 +127,7 @@ const ListPage: React.FC = () => {
                 className="bg-transparent border-none text-xs font-bold text-gray-700 focus:ring-0 outline-none cursor-pointer"
               >
                 {materials.map(m => (
-                  <option key={m} value={m}>{m === 'All' ? '全部材质' : m}</option>
+                  <option key={m} value={m}>{getMaterialLabel(m)}</option>
                 ))}
               </select>
             </div>
@@ -110,7 +136,7 @@ const ListPage: React.FC = () => {
               <button 
                 onClick={() => {setSearchTerm(''); setSelectedType('All'); setSelectedMaterial('All');}}
                 className="p-3 text-red-500 hover:bg-red-50 rounded-2xl transition-all"
-                title="清除所有筛选"
+                title={t('list.filters.clear')}
               >
                 <X size={20} />
               </button>
@@ -133,8 +159,8 @@ const ListPage: React.FC = () => {
               <Search size={48} />
             </div>
             <div className="text-center">
-              <p className="text-xl font-bold text-gray-900 font-serif">未找到相关案例</p>
-              <p className="text-gray-400">尝试更换搜索词或调整筛选条件。</p>
+              <p className="text-xl font-bold text-gray-900 font-serif">{t('list.filters.no_results_title')}</p>
+              <p className="text-gray-400">{t('list.filters.no_results_desc')}</p>
             </div>
           </div>
         )}

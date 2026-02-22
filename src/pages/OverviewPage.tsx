@@ -4,8 +4,9 @@ import casesData from '../data/cases.json';
 import { BuildingCase } from '../types';
 import GeoDistributionMap from '../components/GeoDistributionMap';
 import SankeyFlowChart from '../components/SankeyFlowChart';
-import { Lightbulb, Info, ArrowRight, Eye, BookOpen, Search } from 'lucide-react';
+import { Lightbulb, Eye, BookOpen, Search, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface InterpretiveLayerProps {
   whatYouSee: string;
@@ -13,46 +14,48 @@ interface InterpretiveLayerProps {
   example: { name: string; link: string };
 }
 
-const InterpretiveLayer: React.FC<InterpretiveLayerProps> = ({ whatYouSee, culturalMeaning, example }) => (
-  <div className="bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-4 h-full flex flex-col justify-center">
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-arch-primary font-bold text-sm uppercase tracking-wider">
-        <Eye size={16} /> What You See
+const InterpretiveLayer: React.FC<InterpretiveLayerProps> = ({ whatYouSee, culturalMeaning, example }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="bg-gray-50 p-6 rounded-xl border border-gray-100 space-y-4 h-full flex flex-col justify-center">
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-arch-primary font-bold text-sm uppercase tracking-wider">
+          <Eye size={16} /> {t('overview.charts.interpretive_layer.what_you_see')}
+        </div>
+        <p className="text-gray-700 leading-relaxed text-sm">{whatYouSee}</p>
       </div>
-      <p className="text-gray-700 leading-relaxed text-sm">{whatYouSee}</p>
-    </div>
-    
-    <div className="w-full h-px bg-gray-200/50" />
-    
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-arch-accent font-bold text-sm uppercase tracking-wider">
-        <BookOpen size={16} /> Cultural Meaning
+      
+      <div className="w-full h-px bg-gray-200/50" />
+      
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-arch-accent font-bold text-sm uppercase tracking-wider">
+          <BookOpen size={16} /> {t('overview.charts.interpretive_layer.cultural_meaning')}
+        </div>
+        <p className="text-gray-700 leading-relaxed text-sm">{culturalMeaning}</p>
       </div>
-      <p className="text-gray-700 leading-relaxed text-sm">{culturalMeaning}</p>
-    </div>
 
-    <div className="w-full h-px bg-gray-200/50" />
+      <div className="w-full h-px bg-gray-200/50" />
 
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-blue-600 font-bold text-sm uppercase tracking-wider">
-        <Search size={16} /> Example
+      <div className="space-y-2">
+        <div className="flex items-center gap-2 text-blue-600 font-bold text-sm uppercase tracking-wider">
+          <Search size={16} /> {t('overview.charts.interpretive_layer.example')}
+        </div>
+        <Link to={example.link} className="inline-flex items-center gap-2 text-gray-900 font-bold hover:text-arch-primary transition-colors group">
+          {example.name}
+          <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform text-gray-400 group-hover:text-arch-primary" />
+        </Link>
       </div>
-      <Link to={example.link} className="inline-flex items-center gap-2 text-gray-900 font-bold hover:text-arch-primary transition-colors group">
-        {example.name}
-        <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform text-gray-400 group-hover:text-arch-primary" />
-      </Link>
     </div>
-  </div>
-);
+  );
+};
 
 const OverviewPage: React.FC = () => {
+  const { t, language } = useLanguage();
   const allBuildings = casesData as BuildingCase[];
   const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
 
   const filteredBuildings = useMemo(() => {
     if (!selectedProvince) return allBuildings;
-    // Simple matching: checks if the region string contains the first 2 chars of the selected province
-    // e.g. "山西五台" contains "山西" from "山西省"
     const keyword = selectedProvince.substring(0, 2);
     return allBuildings.filter(b => b.region.includes(keyword));
   }, [allBuildings, selectedProvince]);
@@ -60,21 +63,21 @@ const OverviewPage: React.FC = () => {
   // Data for Timeline Chart
   const timelineOption = useMemo(() => {
     const data = filteredBuildings.map(b => ({
-      name: b.name_zh,
+      name: language === 'zh' ? b.name_zh : b.name_en,
       value: [b.year_start, 1, b.type],
-      label: b.name_zh
+      label: language === 'zh' ? b.name_zh : b.name_en
     }));
 
     return {
-      title: { text: '建筑年代分布 Timeline Distribution', left: 'center' },
+      title: { text: t('overview.charts.timeline.title'), left: 'center' },
       tooltip: {
         trigger: 'item',
-        formatter: (params: any) => `${params.data.name}<br/>年代: ${params.data.value[0]}<br/>类型: ${params.data.value[2]}`
+        formatter: (params: any) => `${params.data.name}<br/>${t('overview.charts.timeline.yAxis')}: ${params.data.value[0]}<br/>${t('overview.charts.matrix.xAxis')}: ${params.data.value[2]}`
       },
       grid: { bottom: '15%' },
       xAxis: { 
         type: 'value', 
-        name: '年份 Year',
+        name: t('overview.charts.timeline.xAxis'),
         min: 500,
         max: 1920,
         splitLine: { show: true }
@@ -110,7 +113,7 @@ const OverviewPage: React.FC = () => {
         }
       }]
     };
-  }, [filteredBuildings]);
+  }, [filteredBuildings, language, t]);
 
   // Data for Matrix Chart (Structure Tag x Building Type)
   const matrixOption = useMemo(() => {
@@ -126,11 +129,11 @@ const OverviewPage: React.FC = () => {
     });
 
     return {
-      title: { text: '结构要素关系矩阵 Structural Elements Matrix', left: 'center' },
+      title: { text: t('overview.charts.matrix.title'), left: 'center' },
       tooltip: { position: 'top' },
       grid: { height: '70%', top: '15%' },
-      xAxis: { type: 'category', data: types, splitArea: { show: true } },
-      yAxis: { type: 'category', data: tags, splitArea: { show: true } },
+      xAxis: { type: 'category', data: types, splitArea: { show: true }, name: t('overview.charts.matrix.xAxis') },
+      yAxis: { type: 'category', data: tags, splitArea: { show: true }, name: t('overview.charts.matrix.yAxis') },
       visualMap: {
         min: 0,
         max: 5,
@@ -141,7 +144,7 @@ const OverviewPage: React.FC = () => {
         inRange: { color: ['#fff', '#D2B48C', '#8B4513'] }
       },
       series: [{
-        name: '出现频率 Frequency',
+        name: 'Frequency',
         type: 'heatmap',
         data: matrixData,
         label: { show: true },
@@ -150,7 +153,7 @@ const OverviewPage: React.FC = () => {
         }
       }]
     };
-  }, [filteredBuildings]);
+  }, [filteredBuildings, t]);
 
   const handleRegionClick = (regionName: string) => {
     if (selectedProvince === regionName) {
@@ -168,21 +171,24 @@ const OverviewPage: React.FC = () => {
              <Lightbulb size={28} />
            </div>
            <div>
-             <h1 className="text-3xl font-black text-gray-900 font-serif">Cultural Pattern Discovery Tool</h1>
-             <p className="text-arch-primary font-bold text-lg">文化规律发现工具</p>
+             <h1 className="text-3xl font-black text-gray-900 font-serif">
+               {language === 'zh' ? t('overview.header.title') : t('overview.header.title_en')}
+             </h1>
+             <p className="text-arch-primary font-bold text-lg">
+               {language === 'zh' ? t('overview.header.title_en') : t('overview.header.title')}
+             </p>
            </div>
         </div>
         <p className="text-gray-500 max-w-2xl text-lg">
-          Don't just look at data—understand the "Why" behind Chinese architecture. 
-          Use this tool to explore macro patterns and their cultural significance.
+          {t('overview.header.description')}
         </p>
         
         <div className={`p-4 rounded-xl border transition-all ${selectedProvince ? 'bg-orange-50 border-orange-200' : 'bg-gray-50 border-gray-100'}`}>
            <div className="flex items-center justify-between">
               <div>
-                 <span className="font-bold text-gray-700">当前视图 Current View: </span>
+                 <span className="font-bold text-gray-700">{t('overview.header.current_view')}: </span>
                  <span className="ml-2 text-lg text-arch-primary font-bold">
-                    {selectedProvince ? `${selectedProvince} (${filteredBuildings.length} 案例 Cases)` : `全国视图 All Regions (${allBuildings.length} 案例 Cases)`}
+                    {selectedProvince ? `${selectedProvince} (${filteredBuildings.length} ${t('overview.header.cases')})` : `${t('overview.header.all_regions')} (${allBuildings.length} ${t('overview.header.cases')})`}
                  </span>
               </div>
               {selectedProvince && (
@@ -190,13 +196,13 @@ const OverviewPage: React.FC = () => {
                    onClick={() => setSelectedProvince(null)}
                    className="px-4 py-2 bg-white text-gray-600 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50 hover:text-arch-primary transition-colors text-sm font-bold"
                  >
-                    重置视图 Reset Filter
+                    {t('overview.header.reset_filter')}
                  </button>
               )}
            </div>
            {selectedProvince && (
               <p className="mt-2 text-sm text-gray-600">
-                 已筛选显示该地区的建筑分布、年代跨度及结构流向。 Showing filtered data for {selectedProvince}.
+                 {t('overview.header.filter_desc').replace('this region', selectedProvince)}
               </p>
            )}
         </div>
@@ -206,8 +212,8 @@ const OverviewPage: React.FC = () => {
         {/* Timeline Chart Card */}
         <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-             <h3 className="text-xl font-bold text-gray-900">1. Timeline Distribution (时间分布)</h3>
-             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">TEMPORAL</span>
+             <h3 className="text-xl font-bold text-gray-900">1. {t('overview.charts.timeline.title')}</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">{t('overview.charts.timeline.subtitle')}</span>
           </div>
           <div className="grid lg:grid-cols-3">
              <div className="lg:col-span-2 p-8 h-[400px]">
@@ -215,9 +221,9 @@ const OverviewPage: React.FC = () => {
              </div>
              <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
                 <InterpretiveLayer 
-                   whatYouSee="Most surviving wooden structures (orange/brown dots) are clustered in the Song, Liao, Jin, and Yuan dynasties (10th-14th century)."
-                   culturalMeaning="This reflects the maturity of timber construction techniques (e.g., standardisation of Dougong) and strong state/religious patronage during these periods."
-                   example={{ name: "Foguang Temple (Tang Dynasty)", link: "/detail/case-001" }}
+                   whatYouSee={t('overview.charts.timeline.interpretive.what_you_see')}
+                   culturalMeaning={t('overview.charts.timeline.interpretive.cultural_meaning')}
+                   example={{ name: language === 'zh' ? "佛光寺 (唐代)" : "Foguang Temple (Tang Dynasty)", link: "/detail/case-001" }}
                 />
              </div>
           </div>
@@ -226,8 +232,8 @@ const OverviewPage: React.FC = () => {
         {/* Geo Distribution Map Card */}
         <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-             <h3 className="text-xl font-bold text-gray-900">2. Spatial Distribution (地理空间)</h3>
-             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">SPATIAL</span>
+             <h3 className="text-xl font-bold text-gray-900">2. {t('overview.charts.geo.title')}</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">{t('overview.charts.geo.subtitle')}</span>
           </div>
           <div className="grid lg:grid-cols-3">
              <div className="lg:col-span-2 p-8 h-[600px]">
@@ -239,9 +245,9 @@ const OverviewPage: React.FC = () => {
              </div>
              <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
                 <InterpretiveLayer 
-                   whatYouSee="A dense cluster in Shanxi (North) and a secondary cluster in the Jiangnan region (Southeast)."
-                   culturalMeaning="Shanxi's dry climate turned it into a 'Museum on Ground' for early wood structures. The southern cluster reflects the economic shift to the Yangtze region in later dynasties."
-                   example={{ name: "Foguang Temple (Shanxi)", link: "/detail/case-001" }}
+                   whatYouSee={t('overview.charts.geo.interpretive.what_you_see')}
+                   culturalMeaning={t('overview.charts.geo.interpretive.cultural_meaning')}
+                   example={{ name: language === 'zh' ? "佛光寺 (山西)" : "Foguang Temple (Shanxi)", link: "/detail/case-001" }}
                 />
              </div>
           </div>
@@ -250,8 +256,8 @@ const OverviewPage: React.FC = () => {
         {/* Matrix Chart Card */}
         <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-             <h3 className="text-xl font-bold text-gray-900">3. Structural Correlation (结构关联)</h3>
-             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">STRUCTURAL</span>
+             <h3 className="text-xl font-bold text-gray-900">3. {t('overview.charts.matrix.title')}</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">{t('overview.charts.matrix.subtitle')}</span>
           </div>
           <div className="grid lg:grid-cols-3">
              <div className="lg:col-span-2 p-8 h-[500px]">
@@ -259,9 +265,9 @@ const OverviewPage: React.FC = () => {
              </div>
              <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
                 <InterpretiveLayer 
-                   whatYouSee="Complex elements like 'Dougong' (Brackets) strongly correlate with Palace and Temple types, while absent in simple Civil Dwellings."
-                   culturalMeaning="Architecture was a status symbol. The 'Code of Building Standards' (Yingzao Fashi) strictly regulated structural complexity based on social hierarchy."
-                   example={{ name: "Foguang Temple (Dougong)", link: "/detail/case-001" }}
+                   whatYouSee={t('overview.charts.matrix.interpretive.what_you_see')}
+                   culturalMeaning={t('overview.charts.matrix.interpretive.cultural_meaning')}
+                   example={{ name: language === 'zh' ? "佛光寺 (斗拱)" : "Foguang Temple (Dougong)", link: "/detail/case-001" }}
                 />
              </div>
           </div>
@@ -270,8 +276,8 @@ const OverviewPage: React.FC = () => {
         {/* Sankey Flow Chart Card */}
         <section className="bg-white rounded-3xl shadow-premium border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-             <h3 className="text-xl font-bold text-gray-900">4. Material & Logic Flow (逻辑流向)</h3>
-             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">LOGICAL</span>
+             <h3 className="text-xl font-bold text-gray-900">4. {t('overview.charts.sankey.title')}</h3>
+             <span className="px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500">{t('overview.charts.sankey.subtitle')}</span>
           </div>
           <div className="grid lg:grid-cols-3">
              <div className="lg:col-span-2 p-8 h-[600px]">
@@ -279,9 +285,9 @@ const OverviewPage: React.FC = () => {
              </div>
              <div className="border-t lg:border-t-0 lg:border-l border-gray-100 p-6">
                 <InterpretiveLayer 
-                   whatYouSee="Strong flows: 'Wood' → 'Beam-Lift' → 'Palace/Temple'; 'Stone' → 'Arch' → 'Bridge'."
-                   culturalMeaning="Material dictates structure. Wood was chosen for 'living' spaces (flexibility) despite decay, while Stone was reserved for 'eternal' infrastructure like bridges."
-                   example={{ name: "Foguang Temple (Wood)", link: "/detail/case-001" }}
+                   whatYouSee={t('overview.charts.sankey.interpretive.what_you_see')}
+                   culturalMeaning={t('overview.charts.sankey.interpretive.cultural_meaning')}
+                   example={{ name: language === 'zh' ? "佛光寺 (木)" : "Foguang Temple (Wood)", link: "/detail/case-001" }}
                 />
              </div>
           </div>

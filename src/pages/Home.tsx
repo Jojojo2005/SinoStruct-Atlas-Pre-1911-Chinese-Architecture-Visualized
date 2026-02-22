@@ -1,8 +1,11 @@
 import React from 'react';
-import { ShieldCheck, BrainCircuit, Search, Map, List, BarChart3, Info, ArrowRight, Star, Compass } from 'lucide-react';
+import { ShieldCheck, BrainCircuit, Map, Star, Compass, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../contexts/LanguageContext';
 
 const Home: React.FC = () => {
+  const { t } = useLanguage();
+
   return (
     <div className="space-y-24 pb-20">
       {/* Hero Section - SpaceX Inspired Immersive Design */}
@@ -21,18 +24,18 @@ const Home: React.FC = () => {
         <div className="relative h-full flex flex-col items-center justify-center text-center px-4 space-y-8 max-w-5xl mx-auto">
           <div className="space-y-4 animate-slide-up">
             <h1 className="text-5xl md:text-7xl font-black text-white tracking-tighter font-serif">
-              SINOARCH <span className="text-arch-primary">ATLAS</span>
+              {t('home.hero.title_prefix')} <span className="text-arch-primary">{t('home.hero.title_suffix')}</span>
             </h1>
             <p className="text-2xl md:text-3xl text-gray-200 font-medium tracking-wide font-serif">
-              An interactive learning platform for understanding Chinese traditional architecture and culture.
+              {t('home.hero.subtitle')}
             </p>
           </div>
           
           <div className="animate-slide-up [animation-delay:200ms] space-y-4">
              <p className="max-w-2xl mx-auto text-gray-300 text-lg md:text-xl leading-relaxed">
-               Welcome, global learners! Start your journey into the structural logic and spatial aesthetics of ancient China (pre-1911).
+               {t('home.hero.description')}
              </p>
-             <p className="text-arch-accent font-medium">HSK3+ Friendly • Expert Verified • Interactive 3D</p>
+             <p className="text-arch-accent font-medium">{t('home.hero.tags')}</p>
           </div>
 
           <div className="flex flex-col sm:flex-row justify-center gap-6 pt-8 animate-slide-up [animation-delay:400ms]">
@@ -40,7 +43,7 @@ const Home: React.FC = () => {
               to="/overview" 
               className="group bg-arch-primary text-white px-12 py-5 rounded-full font-bold text-xl hover:bg-opacity-90 transition-all flex items-center gap-3 shadow-xl hover:shadow-arch-primary/20"
             >
-              Start Your Journey
+              {t('home.hero.start_btn')}
               <ArrowRight size={24} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -51,11 +54,11 @@ const Home: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 space-y-10 animate-slide-up [animation-delay:600ms]">
         <div className="text-center space-y-4">
            <div className="inline-flex items-center gap-2 px-4 py-2 bg-arch-primary/10 text-arch-primary rounded-full text-sm font-black uppercase tracking-widest">
-             <Map size={16} /> Beginner's Roadmap
+             <Map size={16} /> {t('home.roadmap.badge')}
            </div>
-           <h2 className="text-3xl md:text-4xl font-black text-gray-900 font-serif">How to Start Learning?</h2>
+           <h2 className="text-3xl md:text-4xl font-black text-gray-900 font-serif">{t('home.roadmap.title')}</h2>
            <p className="text-gray-500 max-w-xl mx-auto text-lg">
-             Follow this 3-step guide to build your knowledge from macro history to micro details.
+             {t('home.roadmap.subtitle')}
            </p>
         </div>
 
@@ -65,34 +68,34 @@ const Home: React.FC = () => {
 
            {[
              {
-               step: "Step 1",
-               title: "The Big Picture",
-               sub: "宏观视野",
-               desc: "Understand the timeline & geography.",
+               step: t('home.roadmap.steps.1.step'),
+               title: t('home.roadmap.steps.1.title'),
+               sub: t('home.roadmap.steps.1.sub'),
+               desc: t('home.roadmap.steps.1.desc'),
                icon: <Map size={32} />,
                color: "bg-blue-50 text-blue-600",
                link: "/overview",
-               btn: "View Map"
+               btn: t('home.roadmap.steps.1.btn')
              },
              {
-               step: "Step 2",
-               title: "Start with a Classic",
-               sub: "经典入门",
-               desc: "Deep dive into China's No.1 Treasure.",
+               step: t('home.roadmap.steps.2.step'),
+               title: t('home.roadmap.steps.2.title'),
+               sub: t('home.roadmap.steps.2.sub'),
+               desc: t('home.roadmap.steps.2.desc'),
                icon: <Star size={32} />,
                color: "bg-amber-50 text-amber-600",
                link: "/detail/case-001",
-               btn: "Visit Foguang Temple"
+               btn: t('home.roadmap.steps.2.btn')
              },
              {
-               step: "Step 3",
-               title: "Browse Collection",
-               sub: "自由探索",
-               desc: "Explore 15 curated masterpieces.",
+               step: t('home.roadmap.steps.3.step'),
+               title: t('home.roadmap.steps.3.title'),
+               sub: t('home.roadmap.steps.3.sub'),
+               desc: t('home.roadmap.steps.3.desc'),
                icon: <Compass size={32} />,
                color: "bg-red-50 text-arch-primary",
                link: "/list",
-               btn: "Explore Library"
+               btn: t('home.roadmap.steps.3.btn')
              }
            ].map((item, idx) => (
              <Link key={idx} to={item.link} className="group relative bg-white p-8 rounded-3xl shadow-premium border border-gray-100 hover:-translate-y-2 transition-all duration-300 flex flex-col items-center text-center">
@@ -118,16 +121,16 @@ const Home: React.FC = () => {
             <div className="p-3 bg-arch-primary/10 rounded-xl">
               <ShieldCheck size={28} />
             </div>
-            <h2 className="text-2xl font-serif">合规声明 Compliance</h2>
+            <h2 className="text-2xl font-serif">{t('home.compliance.title')}</h2>
           </div>
           <div className="space-y-4">
             <div className="flex gap-4 p-4 bg-gray-50 rounded-2xl">
-              <span className="text-arch-primary font-bold">Scope</span>
-              <p className="text-gray-600 text-sm">仅包含 1911 年前的中国古代建筑（民居、官府、皇宫、桥梁、宗教、防御）。</p>
+              <span className="text-arch-primary font-bold">{t('home.compliance.scope_label')}</span>
+              <p className="text-gray-600 text-sm">{t('home.compliance.scope_text')}</p>
             </div>
             <div className="flex gap-4 p-4 bg-red-50/50 rounded-2xl border border-red-100/50">
-              <span className="text-red-600 font-bold">Note</span>
-              <p className="text-gray-600 text-sm">明确排除 1911 年以后的建筑及非典型历史结构。数据源自权威学术文献。</p>
+              <span className="text-red-600 font-bold">{t('home.compliance.note_label')}</span>
+              <p className="text-gray-600 text-sm">{t('home.compliance.note_text')}</p>
             </div>
           </div>
         </div>
@@ -140,15 +143,14 @@ const Home: React.FC = () => {
             <div className="p-3 bg-white/10 rounded-xl">
               <BrainCircuit size={28} className="text-arch-accent" />
             </div>
-            <h2 className="text-2xl font-serif">AI 增强学习 AI Usage</h2>
+            <h2 className="text-2xl font-serif">{t('home.ai.title')}</h2>
           </div>
           <p className="text-gray-400 leading-relaxed relative z-10">
-            本项目深度整合通义千问 (Qwen) 大模型，辅助生成术语卡片与多语言解释。
-            所有内容均通过专家级人工核实，确保学术准确性与教学适用性，完美适配 HSK3+ 学习路径。
+            {t('home.ai.description')}
           </p>
           <div className="pt-4 flex gap-2">
-            <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-medium text-arch-accent">HSK3 Friendly</span>
-            <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-medium text-arch-accent">Expert Verified</span>
+            <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-medium text-arch-accent">{t('home.ai.tags.hsk')}</span>
+            <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-medium text-arch-accent">{t('home.ai.tags.expert')}</span>
           </div>
         </div>
       </section>
